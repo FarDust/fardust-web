@@ -87,6 +87,8 @@ export class TransformersExperienceAiAdapter implements ExperienceAiAdapter {
     request: ExperienceAiInsightRequest,
   ): Promise<ExperienceAiInsightResult> {
     await this.warmUp();
+    // Notes left behind during the load must not run ahead of the current one.
+    request.signal?.throwIfAborted();
     const bundle = this.bundle;
     if (!bundle) {
       throw new Error(this.reason() || 'Local multimodal model is unavailable');

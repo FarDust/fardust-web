@@ -25,7 +25,7 @@
 </div>
 
 <section class="experience-signal-panel__stack">
-  <article
+  <div
     [id]="panelId('overview')"
     [attr.role]="tabbedLayout() ? 'tabpanel' : null"
     [attr.aria-labelledby]="tabbedLayout() ? tabId('overview') : null"
@@ -83,9 +83,9 @@
         </div>
       }
     </div>
-  </article>
+  </div>
 
-  <article
+  <div
     [id]="panelId('search')"
     [attr.role]="tabbedLayout() ? 'tabpanel' : null"
     [attr.aria-labelledby]="tabbedLayout() ? tabId('search') : null"
@@ -146,9 +146,9 @@
         }
       </div>
     </div>
-  </article>
+  </div>
 
-  <article
+  <div
     [id]="panelId('copilot')"
     [attr.role]="tabbedLayout() ? 'tabpanel' : null"
     [attr.aria-labelledby]="tabbedLayout() ? tabId('copilot') : null"
@@ -215,5 +215,5 @@
         </button>
       </div>
     </div>
-  </article>
+  </div>
 </section>

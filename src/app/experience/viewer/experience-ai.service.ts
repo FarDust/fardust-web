@@ -39,7 +39,7 @@ export class ExperienceAiService {
     'diffing recruiter brain',
   ];
   private waitingTimerId?: number;
-  private generationSequence = 0;
+  private generation = new AbortController();
 
   readonly readiness = computed(() => this.adapter.readiness());
   readonly readinessReason = computed(() => this.adapter.reason());
@@ -113,7 +113,7 @@ export class ExperienceAiService {
       return;
     }
 
-    const generationId = this.invalidateGeneration();
+    const generation = this.invalidateGeneration();
     this.startWaitingCycle();
     this.hoverCardState.set({
       targetId: target.id,
@@ -132,8 +132,9 @@ export class ExperienceAiService {
         nearbyText,
         recruiterFocus:
           'Senior machine learning engineer, staff platform engineer, applied AI lead, or recruiter screening for technical depth and delivery.',
+        signal: generation,
         onToken: (chunk) => {
-          if (this.generationSequence !== generationId) {
+          if (generation.aborted) {
             return;
           }
 
@@ -150,7 +151,7 @@ export class ExperienceAiService {
         },
       });
 
-      if (this.generationSequence !== generationId) {
+      if (generation.aborted) {
         return;
       }
 
@@ -171,7 +172,7 @@ export class ExperienceAiService {
         provenance: `Page ${target.pageNumber} · ${result.modelId}`,
       });
     } catch (error) {
-      if (this.generationSequence !== generationId) {
+      if (generation.aborted) {
         return;
       }
 
@@ -189,7 +190,7 @@ export class ExperienceAiService {
             : 'Unable to generate local recruiter note',
       });
     } finally {
-      if (this.generationSequence === generationId) {
+      if (!generation.aborted) {
         this.clearWaitingTimer();
       }
     }
@@ -205,10 +206,12 @@ export class ExperienceAiService {
     this.cacheVersion.update((value) => value + 1);
   }
 
-  /** Makes every earlier generation stale, so its late output is ignored. */
-  private invalidateGeneration(): number {
+  /** Aborts the earlier generation, so its late output is ignored. */
+  private invalidateGeneration(): AbortSignal {
     this.clearWaitingTimer();
-    return ++this.generationSequence;
+    this.generation.abort();
+    this.generation = new AbortController();
+    return this.generation.signal;
   }
 
   private readCachedInsight(targetId: string): CachedInsight | null {

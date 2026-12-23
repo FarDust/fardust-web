@@ -206,8 +206,10 @@ export class ViewerComponent {
       this.document.contextForTarget(target),
     );
 
-    // The card was closed or moved on while this note was generating.
-    if (!this.hoverTargetIsActive(target.id)) {
+    // Link only a settled note: the card may have closed or moved on, or an
+    // earlier event for the same target may still be generating it.
+    const card = this.ai.hoverCard();
+    if (card?.targetId !== target.id || card.state === 'generating') {
       return;
     }
 

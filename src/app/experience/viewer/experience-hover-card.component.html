@@ -24,7 +24,9 @@
 
     <p class="experience-hover-card__status">
       @if (activeCard.state === 'generating') {
+        <!-- The phrase rotates; the note body carries the stable status. -->
         <app-pretext-text
+          aria-hidden="true"
           [text]="activeCard.waitingVerb + ' recruiter signal…'"
         ></app-pretext-text>
       } @else {

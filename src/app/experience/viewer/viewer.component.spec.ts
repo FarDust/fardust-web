@@ -131,29 +131,51 @@ describe('ViewerComponent', () => {
     expect(pageJumpInput?.name).toBe('experience-page-jump');
   });
 
-  it('should not restore the focus link of a note closed while generating', async () => {
+  describe('focus link of a generating note', () => {
     const target = {
       id: 'target-1',
       pageNumber: 1,
       title: 'Impact signal',
     } as ExperienceHoverTarget;
-    let finish!: () => void;
-    spyOn<any>(component, 'captureTargetCrop').and.returnValue('data:,');
-    spyOn(component.document, 'contextForTarget').and.returnValue('');
-    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-    const adapter = fixture.debugElement.injector.get(EXPERIENCE_AI_ADAPTER);
-    spyOn(adapter, 'generateInsight').and.returnValue(
-      new Promise((resolve) => {
-        finish = () => resolve({ text: 'late', modelId: 'm', generatedAt: 0 });
-      }),
-    );
+    let finish: () => void;
+    let navigate: jasmine.Spy;
 
-    const running = component.onHoverTargetActivated(target);
-    component.closeHoverCard();
-    finish();
-    await running;
+    beforeEach(() => {
+      spyOn<any>(component, 'captureTargetCrop').and.returnValue('data:,');
+      spyOn(component.document, 'contextForTarget').and.returnValue('');
+      navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      const adapter = fixture.debugElement.injector.get(EXPERIENCE_AI_ADAPTER);
+      spyOn(adapter, 'generateInsight').and.returnValue(
+        new Promise((resolve) => {
+          finish = () =>
+            resolve({ text: 'late', modelId: 'm', generatedAt: 0 });
+        }),
+      );
+    });
 
-    expect(component.ai.hoverCard()).toBeNull();
-    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
+    it('should not be written when the note closes first', async () => {
+      // A mouse click also fires mouseenter and focus for the same target.
+      const hovered = component.onHoverTargetActivated(target);
+      await component.onHoverTargetActivated(target);
+      component.closeHoverCard();
+      finish();
+      await hovered;
+
+      expect(component.ai.hoverCard()).toBeNull();
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('should be written once when the note is ready', async () => {
+      const hovered = component.onHoverTargetActivated(target);
+      await component.onHoverTargetActivated(target);
+      expect(navigate).not.toHaveBeenCalled();
+      finish();
+      await hovered;
+
+      expect(navigate).toHaveBeenCalledTimes(1);
+      expect(navigate.calls.mostRecent().args[1].queryParams.focus).toBe(
+        'target-1',
+      );
+    });
   });
 });

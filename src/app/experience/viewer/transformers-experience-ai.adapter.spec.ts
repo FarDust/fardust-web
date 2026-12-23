@@ -78,6 +78,31 @@ describe('TransformersExperienceAiAdapter', () => {
     expect(loadBundle).toHaveBeenCalledTimes(1);
   });
 
+  it('should generate only the current note once the model is ready', async () => {
+    let finishLoad!: (value: typeof bundle) => void;
+    loadBundle.and.returnValue(
+      new Promise((resolve) => (finishLoad = resolve)),
+    );
+    const generate = spyOn(bundle.model, 'generate').and.callThrough();
+    const left = new AbortController();
+    const current = new AbortController();
+
+    const leftNote = adapter.generateInsight({
+      ...request,
+      signal: left.signal,
+    });
+    const currentNote = adapter.generateInsight({
+      ...request,
+      signal: current.signal,
+    });
+    left.abort();
+    finishLoad(bundle);
+
+    await expectAsync(leftNote).toBeRejected();
+    expect((await currentNote).text).toBe('Grounded note');
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
   it('should report the load error to a request waiting on it', async () => {
     loadBundle.and.rejectWith(new Error('network down'));
 
