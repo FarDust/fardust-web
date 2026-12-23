@@ -23,6 +23,7 @@
           <a
             class="nav-link"
             [class.nav-link--active]="isNavItemActive(item.id)"
+            [attr.aria-current]="isNavItemActive(item.id) ? 'page' : null"
             [routerLink]="[item.route]"
             [fragment]="item.fragment ?? null"
           >
@@ -51,14 +52,14 @@
 
       <a
         class="console-navbar__github"
-        [href]="(githubService$ | async)?.html_url"
+        [href]="(githubUser$ | async)?.html_url || 'https://github.com/FarDust'"
         rel="noopener noreferrer"
         target="_blank"
         aria-label="GitHub profile (opens in new tab)"
       >
         <i class="fab fa-github" aria-hidden="true"></i>
         <app-pretext-text
-          [text]="(githubService$ | async)?.login || 'FarDust'"
+          [text]="(githubUser$ | async)?.login || 'FarDust'"
           [noWrap]="true"
         ></app-pretext-text>
       </a>
@@ -93,6 +94,7 @@
             <a
               class="mobile-nav-link"
               [class.mobile-nav-link--active]="isNavItemActive(item.id)"
+              [attr.aria-current]="isNavItemActive(item.id) ? 'page' : null"
               [routerLink]="[item.route]"
               [fragment]="item.fragment ?? null"
               (click)="closeMenu()"

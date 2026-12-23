@@ -206,6 +206,13 @@ export class ViewerComponent {
       this.document.contextForTarget(target),
     );
 
+    // Link only a settled note: the card may have closed or moved on, or an
+    // earlier event for the same target may still be generating it.
+    const card = this.ai.hoverCard();
+    if (card?.targetId !== target.id || card.state === 'generating') {
+      return;
+    }
+
     void this.syncQueryParams({
       page: `${target.pageNumber}`,
       focus: target.id,

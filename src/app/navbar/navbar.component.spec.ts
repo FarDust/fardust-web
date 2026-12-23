@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router, RouterModule } from '@angular/router';
-import { GithubService } from '../services/github.service';
+import { Subject } from 'rxjs';
+import { GithubService, GithubUser } from '../services/github.service';
 
 import { NavbarComponent } from './navbar.component';
 import {
@@ -14,15 +15,17 @@ describe('NavbarComponent', () => {
   let component: NavbarComponent;
   let fixture: ComponentFixture<NavbarComponent>;
   let router: Router;
+  let githubUser$: Subject<GithubUser>;
 
   beforeEach(waitForAsync(() => {
+    githubUser$ = new Subject<GithubUser>();
     TestBed.configureTestingModule({
       declarations: [NavbarComponent],
       imports: [RouterModule, PretextTextComponent],
       providers: [
         {
           provide: GithubService,
-          useValue: { subscribe: () => ({ unsubscribe() {} }) },
+          useValue: githubUser$,
         },
         provideRouter([]),
         provideHttpClient(withInterceptorsFromDi()),
@@ -96,5 +99,44 @@ describe('NavbarComponent', () => {
   it('should include embedding space in nav items', () => {
     const ids = component.navItems.map((item) => item.id);
     expect(ids).toContain('embedding-space');
+  });
+
+  it('should mark the active route as the current page in both menus', () => {
+    setRouterUrl('/experience');
+    fixture.detectChanges();
+
+    const current = Array.from<HTMLAnchorElement>(
+      fixture.nativeElement.querySelectorAll('[aria-current="page"]'),
+    );
+    expect(current.map((link) => link.getAttribute('href'))).toEqual([
+      '/experience',
+      '/experience',
+    ]);
+  });
+
+  describe('GitHub link', () => {
+    const githubHref = () =>
+      fixture.nativeElement
+        .querySelector('.console-navbar__github')
+        .getAttribute('href');
+
+    it('should fall back to the profile until GitHub answers', () => {
+      fixture.detectChanges();
+      expect(githubHref()).toBe('https://github.com/FarDust');
+
+      githubUser$.next({
+        login: 'octocat',
+        html_url: 'https://github.com/octocat',
+      } as GithubUser);
+      fixture.detectChanges();
+      expect(githubHref()).toBe('https://github.com/octocat');
+    });
+
+    it('should fall back to the profile when the GitHub API fails', () => {
+      fixture.detectChanges();
+      githubUser$.error(new Error('rate limited'));
+      fixture.detectChanges();
+      expect(githubHref()).toBe('https://github.com/FarDust');
+    });
   });
 });

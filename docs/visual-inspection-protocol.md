@@ -2,7 +2,7 @@
 
 ## Source of Truth
 
-- [`DESIGN.md`](/home/atelo/projects/fardust-web/DESIGN.md) is the only design authority in the repo.
+- [`DESIGN.md`](../DESIGN.md) is the only design authority in the repo.
 - Google Stitch owns the approved design system through `Kernel Slate`.
 - `https://fardust.web.app` is a regression reference for clarity, hierarchy, and breakage. It is not the design source of truth.
 
@@ -50,7 +50,7 @@ Every audited route must include:
 
 - viewport screenshot
 - full-page screenshot when the route scrolls
-- component closeups based on the selector registry in [`scripts/visual-audit.config.mjs`](/home/atelo/projects/fardust-web/scripts/visual-audit.config.mjs)
+- component closeups based on the selector registry in [`scripts/visual-audit.config.mjs`](../scripts/visual-audit.config.mjs)
 
 ### Home
 
@@ -111,7 +111,7 @@ For each capture, verify:
 - no horizontal overflow
 - spacing feels breathable under `Kernel Slate`
 - hierarchy is readable in one glance
-- typography matches the `Space Grotesk` and `Inter` split defined in [`DESIGN.md`](/home/atelo/projects/fardust-web/DESIGN.md)
+- typography matches the `Space Grotesk` and `Inter` split defined in [`DESIGN.md`](../DESIGN.md)
 - borders, glows, chips, and surfaces align with `Kernel Slate`
 
 ## Severity Triage

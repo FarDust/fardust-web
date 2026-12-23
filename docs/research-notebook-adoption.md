@@ -2,7 +2,7 @@
 
 ## Source of Truth
 
-- Repo design authority: [`DESIGN.md`](/home/atelo/projects/fardust-web/DESIGN.md)
+- Repo design authority: [`DESIGN.md`](../DESIGN.md)
 - Stitch project: `Personal Web Page` (`3048263380749146026`)
 - Primary notebook concept: screen `10997e9f91974aaa94bf3c83561e265e` — `G.Faundez // Research Notebook`
 - Mobile companion: screen `211452b982874462800c2ed0a851e4d6` — `Research Notebook Portfolio`
@@ -34,8 +34,8 @@ Adopt from Stitch:
 
 Map to current code:
 
-- Replace the current top half of [`console-hero-panel.component.html`](/home/atelo/projects/fardust-web/src/app/home/info/console-hero-panel.component.html)
-- Rework styling in [`console-hero-panel.component.sass`](/home/atelo/projects/fardust-web/src/app/home/info/console-hero-panel.component.sass)
+- Replace the current top half of [`console-hero-panel.component.html`](../src/app/home/info/console-hero-panel.component.html)
+- Rework styling in [`console-hero-panel.component.sass`](../src/app/home/info/console-hero-panel.component.sass)
 
 Implementation note:
 
@@ -54,8 +54,8 @@ Adopt from Stitch:
 
 Map to current code:
 
-- Extend [`console-project-registry.component.html`](/home/atelo/projects/fardust-web/src/app/home/info/console-project-registry.component.html)
-- Restyle [`console-project-registry.component.sass`](/home/atelo/projects/fardust-web/src/app/home/info/console-project-registry.component.sass)
+- Extend [`console-project-registry.component.html`](../src/app/home/info/console-project-registry.component.html)
+- Restyle [`console-project-registry.component.sass`](../src/app/home/info/console-project-registry.component.sass)
 - Enrich the card data source in the home data model that feeds `registryCards`
 
 Implementation note:
@@ -74,11 +74,11 @@ Adopt from Stitch:
 
 Map to current code:
 
-- The current log content in [`console-sidebar-panel.component.html`](/home/atelo/projects/fardust-web/src/app/home/info/console-sidebar-panel.component.html) should move out of the sidebar role
-- The visual treatment in [`console-sidebar-panel.component.sass`](/home/atelo/projects/fardust-web/src/app/home/info/console-sidebar-panel.component.sass) should be split
+- The current log content in [`console-sidebar-panel.component.html`](../src/app/home/info/console-sidebar-panel.component.html) should move out of the sidebar role
+- The visual treatment in [`console-sidebar-panel.component.sass`](../src/app/home/info/console-sidebar-panel.component.sass) should be split
 - Either:
   - create a new `console-stdout-panel` subcomponent, or
-  - repurpose [`console-pipeline-panel.component.html`](/home/atelo/projects/fardust-web/src/app/home/info/console-pipeline-panel.component.html) into the stdout strip
+  - repurpose [`console-pipeline-panel.component.html`](../src/app/home/info/console-pipeline-panel.component.html) into the stdout strip
 
 Recommendation:
 
@@ -94,8 +94,8 @@ Adopt from Stitch:
 
 Map to current code:
 
-- Keep [`console-left-rail.component.html`](/home/atelo/projects/fardust-web/src/app/home/info/console-left-rail.component.html)
-- Update copy, grouping, and active-state presentation in [`console-left-rail.component.sass`](/home/atelo/projects/fardust-web/src/app/home/info/console-left-rail.component.sass)
+- Keep [`console-left-rail.component.html`](../src/app/home/info/console-left-rail.component.html)
+- Update copy, grouping, and active-state presentation in [`console-left-rail.component.sass`](../src/app/home/info/console-left-rail.component.sass)
 
 Implementation note:
 
@@ -117,8 +117,8 @@ Adoption rule:
 
 Map to current code:
 
-- Simplify layout orchestration in [`info.component.html`](/home/atelo/projects/fardust-web/src/app/home/info/info.component.html)
-- Rebalance spacing in [`info.component.sass`](/home/atelo/projects/fardust-web/src/app/home/info/info.component.sass)
+- Simplify layout orchestration in [`info.component.html`](../src/app/home/info/info.component.html)
+- Rebalance spacing in [`info.component.sass`](../src/app/home/info/info.component.sass)
 
 ## What Not To Import Literally
 
@@ -166,10 +166,10 @@ Map to current code:
 
 If we implement this now, the first files to touch should be:
 
-- [`info.component.html`](/home/atelo/projects/fardust-web/src/app/home/info/info.component.html)
-- [`info.component.sass`](/home/atelo/projects/fardust-web/src/app/home/info/info.component.sass)
-- [`console-hero-panel.component.html`](/home/atelo/projects/fardust-web/src/app/home/info/console-hero-panel.component.html)
-- [`console-hero-panel.component.sass`](/home/atelo/projects/fardust-web/src/app/home/info/console-hero-panel.component.sass)
-- [`console-project-registry.component.html`](/home/atelo/projects/fardust-web/src/app/home/info/console-project-registry.component.html)
-- [`console-project-registry.component.sass`](/home/atelo/projects/fardust-web/src/app/home/info/console-project-registry.component.sass)
+- [`info.component.html`](../src/app/home/info/info.component.html)
+- [`info.component.sass`](../src/app/home/info/info.component.sass)
+- [`console-hero-panel.component.html`](../src/app/home/info/console-hero-panel.component.html)
+- [`console-hero-panel.component.sass`](../src/app/home/info/console-hero-panel.component.sass)
+- [`console-project-registry.component.html`](../src/app/home/info/console-project-registry.component.html)
+- [`console-project-registry.component.sass`](../src/app/home/info/console-project-registry.component.sass)
 - new `console-stdout-panel` component under `src/app/home/info/`

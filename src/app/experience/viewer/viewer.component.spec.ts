@@ -4,6 +4,9 @@ import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { PretextTextComponent } from '../../pretext/pretext-text.component';
 
+import { Router } from '@angular/router';
+import { EXPERIENCE_AI_ADAPTER } from './experience-ai-adapter';
+import { ExperienceHoverTarget } from './experience-viewer.types';
 import { ViewerComponent } from './viewer.component';
 
 describe('ViewerComponent', () => {
@@ -126,5 +129,53 @@ describe('ViewerComponent', () => {
 
     expect(searchInput?.name).toBe('experience-route-search');
     expect(pageJumpInput?.name).toBe('experience-page-jump');
+  });
+
+  describe('focus link of a generating note', () => {
+    const target = {
+      id: 'target-1',
+      pageNumber: 1,
+      title: 'Impact signal',
+    } as ExperienceHoverTarget;
+    let finish: () => void;
+    let navigate: jasmine.Spy;
+
+    beforeEach(() => {
+      spyOn<any>(component, 'captureTargetCrop').and.returnValue('data:,');
+      spyOn(component.document, 'contextForTarget').and.returnValue('');
+      navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      const adapter = fixture.debugElement.injector.get(EXPERIENCE_AI_ADAPTER);
+      spyOn(adapter, 'generateInsight').and.returnValue(
+        new Promise((resolve) => {
+          finish = () =>
+            resolve({ text: 'late', modelId: 'm', generatedAt: 0 });
+        }),
+      );
+    });
+
+    it('should not be written when the note closes first', async () => {
+      // A mouse click also fires mouseenter and focus for the same target.
+      const hovered = component.onHoverTargetActivated(target);
+      await component.onHoverTargetActivated(target);
+      component.closeHoverCard();
+      finish();
+      await hovered;
+
+      expect(component.ai.hoverCard()).toBeNull();
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('should be written once when the note is ready', async () => {
+      const hovered = component.onHoverTargetActivated(target);
+      await component.onHoverTargetActivated(target);
+      expect(navigate).not.toHaveBeenCalled();
+      finish();
+      await hovered;
+
+      expect(navigate).toHaveBeenCalledTimes(1);
+      expect(navigate.calls.mostRecent().args[1].queryParams.focus).toBe(
+        'target-1',
+      );
+    });
   });
 });

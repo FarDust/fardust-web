@@ -3,12 +3,7 @@
   "mcp": {
     "repo-filesystem-readonly": {
       "type": "local",
-      "command": [
-        "npx",
-        "-y",
-        "@modelcontextprotocol/server-filesystem",
-        "/home/atelo/projects/fardust-web"
-      ],
+      "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."],
       "enabled": false
     },
     "context7-docs": {

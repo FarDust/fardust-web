@@ -5,12 +5,18 @@
   role="tablist"
   aria-label="Experience route tabs"
 >
-  @for (tab of tabs; track tab) {
+  @for (tab of tabs; track tab; let index = $index) {
     <button
+      #tabButton
       type="button"
+      role="tab"
+      [id]="tabId(tab)"
       class="experience-signal-panel__tab"
       [class.experience-signal-panel__tab--active]="panel.activeTab === tab"
       [attr.aria-selected]="panel.activeTab === tab"
+      [attr.aria-controls]="panelId(tab)"
+      [attr.tabindex]="panel.activeTab === tab ? 0 : -1"
+      (keydown)="onTabKeydown($event, index)"
       (click)="tabChange.emit(tab)"
     >
       <app-pretext-text [text]="tab" [noWrap]="true"></app-pretext-text>
@@ -19,7 +25,11 @@
 </div>
 
 <section class="experience-signal-panel__stack">
-  <article
+  <div
+    [id]="panelId('overview')"
+    [attr.role]="tabbedLayout() ? 'tabpanel' : null"
+    [attr.aria-labelledby]="tabbedLayout() ? tabId('overview') : null"
+    [attr.tabindex]="tabbedLayout() ? 0 : null"
     class="experience-signal-panel__card"
     [class.experience-signal-panel__card--hidden]="
       panel.activeTab !== 'overview'
@@ -73,9 +83,12 @@
         </div>
       }
     </div>
-  </article>
+  </div>
 
-  <article
+  <div
+    [id]="panelId('search')"
+    [attr.role]="tabbedLayout() ? 'tabpanel' : null"
+    [attr.aria-labelledby]="tabbedLayout() ? tabId('search') : null"
     class="experience-signal-panel__card"
     [class.experience-signal-panel__card--hidden]="panel.activeTab !== 'search'"
   >
@@ -133,9 +146,12 @@
         }
       </div>
     </div>
-  </article>
+  </div>
 
-  <article
+  <div
+    [id]="panelId('copilot')"
+    [attr.role]="tabbedLayout() ? 'tabpanel' : null"
+    [attr.aria-labelledby]="tabbedLayout() ? tabId('copilot') : null"
     class="experience-signal-panel__card"
     [class.experience-signal-panel__card--hidden]="
       panel.activeTab !== 'copilot'
@@ -199,5 +215,5 @@
         </button>
       </div>
     </div>
-  </article>
+  </div>
 </section>

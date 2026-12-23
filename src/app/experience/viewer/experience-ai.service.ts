@@ -39,7 +39,7 @@ export class ExperienceAiService {
     'diffing recruiter brain',
   ];
   private waitingTimerId?: number;
-  private generationSequence = 0;
+  private generation = new AbortController();
 
   readonly readiness = computed(() => this.adapter.readiness());
   readonly readinessReason = computed(() => this.adapter.reason());
@@ -52,7 +52,7 @@ export class ExperienceAiService {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
-      this.clearWaitingTimer();
+      this.closeHoverCard();
     });
   }
 
@@ -100,6 +100,7 @@ export class ExperienceAiService {
 
     const cached = this.readCachedInsight(target.id);
     if (cached) {
+      this.invalidateGeneration();
       this.hoverCardState.set({
         targetId: target.id,
         title: target.title,
@@ -112,7 +113,7 @@ export class ExperienceAiService {
       return;
     }
 
-    const generationId = ++this.generationSequence;
+    const generation = this.invalidateGeneration();
     this.startWaitingCycle();
     this.hoverCardState.set({
       targetId: target.id,
@@ -131,8 +132,9 @@ export class ExperienceAiService {
         nearbyText,
         recruiterFocus:
           'Senior machine learning engineer, staff platform engineer, applied AI lead, or recruiter screening for technical depth and delivery.',
+        signal: generation,
         onToken: (chunk) => {
-          if (this.generationSequence !== generationId) {
+          if (generation.aborted) {
             return;
           }
 
@@ -149,7 +151,7 @@ export class ExperienceAiService {
         },
       });
 
-      if (this.generationSequence !== generationId) {
+      if (generation.aborted) {
         return;
       }
 
@@ -170,7 +172,7 @@ export class ExperienceAiService {
         provenance: `Page ${target.pageNumber} · ${result.modelId}`,
       });
     } catch (error) {
-      if (this.generationSequence !== generationId) {
+      if (generation.aborted) {
         return;
       }
 
@@ -188,18 +190,28 @@ export class ExperienceAiService {
             : 'Unable to generate local recruiter note',
       });
     } finally {
-      this.clearWaitingTimer();
+      if (!generation.aborted) {
+        this.clearWaitingTimer();
+      }
     }
   }
 
   closeHoverCard(): void {
+    this.invalidateGeneration();
     this.hoverCardState.set(null);
-    this.clearWaitingTimer();
   }
 
   clearCache(): void {
     this.cache.clear();
     this.cacheVersion.update((value) => value + 1);
+  }
+
+  /** Aborts the earlier generation, so its late output is ignored. */
+  private invalidateGeneration(): AbortSignal {
+    this.clearWaitingTimer();
+    this.generation.abort();
+    this.generation = new AbortController();
+    return this.generation.signal;
   }
 
   private readCachedInsight(targetId: string): CachedInsight | null {

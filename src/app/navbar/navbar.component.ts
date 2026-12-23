@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { GithubService } from '../services/github.service';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { GithubService, GithubUser } from '../services/github.service';
 
 type NavItem = {
   id: 'home' | 'experience' | 'embedding-space' | 'pretext';
@@ -16,6 +18,7 @@ type NavItem = {
   standalone: false,
 })
 export class NavbarComponent {
+  readonly githubUser$: Observable<GithubUser | null>;
   menuOpen = false;
   readonly navItems: ReadonlyArray<NavItem> = [
     {
@@ -42,9 +45,12 @@ export class NavbarComponent {
   ];
 
   constructor(
-    readonly githubService$: GithubService,
+    githubService$: GithubService,
     private readonly router: Router,
-  ) {}
+  ) {
+    // The template falls back to the public profile when GitHub cannot answer.
+    this.githubUser$ = githubService$.pipe(catchError(() => of(null)));
+  }
 
   toggleMenu(): void {
     this.menuOpen = !this.menuOpen;

@@ -106,6 +106,8 @@ export type ExperienceAiInsightRequest = {
   imageDataUrl: string;
   nearbyText: string;
   recruiterFocus: string;
+  /** Aborts when the note is closed or replaced by a newer one. */
+  signal?: AbortSignal;
   onToken?: (chunk: string) => void;
 };
 

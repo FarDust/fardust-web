@@ -150,14 +150,21 @@ test.describe('Experience viewer', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/experience');
 
-    await page.getByRole('button', { name: 'copilot' }).click();
+    await page.getByRole('tab', { name: 'copilot' }).click();
     await expect(
       page.getByRole('button', { name: 'Warm local model' }),
     ).toBeVisible();
 
-    await page.getByRole('button', { name: 'search' }).click();
+    await page.getByRole('tab', { name: 'search' }).click();
     await expect(
       page.getByPlaceholder('LLMOps, Angular, Betterfly…'),
     ).toBeVisible();
+
+    await page.keyboard.press('Home');
+    await expect(page.getByRole('tab', { name: 'overview' })).toBeFocused();
+    await expect(
+      page.getByRole('tabpanel', { name: 'overview' }),
+    ).toContainText('Profile details');
+    await expect(page.getByRole('tabpanel')).toHaveCount(1);
   });
 });
