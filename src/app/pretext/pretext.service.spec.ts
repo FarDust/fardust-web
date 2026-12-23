@@ -10,6 +10,18 @@ describe('PretextService', () => {
     service = TestBed.inject(PretextService);
   });
 
+  it('measures text again after web fonts finish loading', () => {
+    const font = '500 13px "JetBrains Mono", monospace';
+    const before = service.prepareRich('Overview', font);
+    expect(service.prepareRich('Overview', font)).toBe(before);
+    const epoch = service.fontEpoch();
+
+    document.fonts.dispatchEvent(new Event('loadingdone'));
+
+    expect(service.fontEpoch()).toBe(epoch + 1);
+    expect(service.prepareRich('Overview', font)).not.toBe(before);
+  });
+
   it('can reject cramped line slots when routing around circular obstacles', () => {
     const prepared = service.prepareRich(
       'Building the notification blacklisting system meant presenting cluster summaries and suppression reasoning in the same panel as live pipeline telemetry. The application should keep the explanation readable instead of letting the copy collapse into a thin emergency column.',

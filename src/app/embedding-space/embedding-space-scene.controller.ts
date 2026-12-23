@@ -40,7 +40,8 @@ export class EmbeddingSpaceSceneController {
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio);
-    this.renderer.setSize(width, height);
+    // CSS owns the canvas size; inline styles would freeze it at the first size.
+    this.renderer.setSize(width, height, false);
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
@@ -112,7 +113,7 @@ export class EmbeddingSpaceSceneController {
 
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height);
+    this.renderer.setSize(width, height, false);
     this.composer.setSize(width, height);
   }
 

@@ -133,6 +133,43 @@ describe('EmbeddingSpaceComponent', () => {
     expect(sceneController.renderClusters).toHaveBeenCalledWith(MOCK_DATA);
   });
 
+  it('should initialize the scene with the canvas of its own template', () => {
+    fixture = TestBed.createComponent(EmbeddingSpaceComponent);
+    component = fixture.componentInstance;
+    setupSceneSpies();
+
+    fixture.detectChanges();
+    httpTesting
+      .expectOne('assets/data/notification-clusters.json')
+      .flush(MOCK_DATA);
+
+    const canvas = fixture.nativeElement.querySelector('canvas');
+    expect(canvas).not.toBeNull();
+    expect(component.renderError).toBeFalse();
+    expect(sceneController.initialize).toHaveBeenCalledWith(
+      canvas,
+      jasmine.any(Function),
+    );
+  });
+
+  it('should drop an API response that arrives after teardown', () => {
+    fixture = TestBed.createComponent(EmbeddingSpaceComponent);
+    component = fixture.componentInstance;
+    setupSceneSpies();
+
+    fixture.detectChanges();
+    httpTesting
+      .expectOne('assets/data/notification-clusters.json')
+      .flush(MOCK_DATA);
+
+    component.loadFromApi('https://example.com/slow');
+    const request = httpTesting.expectOne('https://example.com/slow');
+    fixture.destroy();
+
+    expect(request.cancelled).toBeTrue();
+    expect(sceneController.renderClusters).toHaveBeenCalledTimes(1);
+  });
+
   it('should show the fallback UI when WebGL initialization fails', () => {
     fixture = TestBed.createComponent(EmbeddingSpaceComponent);
     component = fixture.componentInstance;

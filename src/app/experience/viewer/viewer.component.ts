@@ -184,10 +184,15 @@ export class ViewerComponent {
 
     this.pendingFocusText = result.text;
     this.activeInspectorTab = 'search';
+    const alreadyRendered = result.pageNumber === this.page;
     this.setPage(result.pageNumber, {
       focus: null,
       q: this.searchDraft || null,
     });
+    if (alreadyRendered) {
+      // The page does not change, so no render event will consume the focus.
+      this.schedulePendingTargetActivation();
+    }
   }
 
   onInspectorTabChange(tab: ExperienceInspectorTab): void {

@@ -48,6 +48,7 @@ export class PretextTextComponent {
     const availableWidth = this.availableWidth();
     const locale = this.locale() ?? this.pretext.locale();
     const noWrap = this.noWrap();
+    this.pretext.fontEpoch(); // Measure again once web fonts replace the fallback.
 
     if (!text || !typography || (!noWrap && availableWidth <= 0)) {
       return null;

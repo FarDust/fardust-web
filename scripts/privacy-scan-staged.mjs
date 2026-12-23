@@ -57,7 +57,7 @@ const SECRET_PATTERNS = [
     id: 'assigned-secret',
     message: 'hardcoded secret-like assignment',
     pattern:
-      /\b(?:api[_-]?key|secret|token|password|authorization|ipInfoToken)\b\s*[:=]\s*['"][^'"$]{8,}['"]/i,
+      /\b(?:[a-z0-9]+[_-])*(?:api[_-]?key|secret|token|password|authorization|ipInfoToken)\b['"]?\s*[:=]\s*['"][^'"$]{8,}['"]/i,
   },
 ];
 

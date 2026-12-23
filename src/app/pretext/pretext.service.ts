@@ -1,4 +1,10 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import {
+  DestroyRef,
+  Injectable,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import {
   clearCache,
@@ -40,11 +46,16 @@ export class PretextService {
   private readonly localeState = signal(this.resolveLocale());
   readonly locale = computed(() => this.localeState());
 
+  private readonly fontEpochState = signal(0);
+  /** Changes when web fonts finish loading, because earlier widths came from fallback fonts. */
+  readonly fontEpoch = this.fontEpochState.asReadonly();
+
   private readonly preparedCache = new Map<string, CachedPreparedText>();
   private activeLibraryLocale = '';
 
   constructor() {
     this.ensureLocale(this.localeState());
+    this.watchFonts();
     this.translate?.onLangChange.subscribe(({ lang }) => {
       const nextLocale = this.normalizeLocale(lang);
       if (nextLocale === this.localeState()) {
@@ -265,6 +276,22 @@ export class PretextService {
       left: obstacle.x - dx,
       right: obstacle.x + dx,
     };
+  }
+
+  private watchFonts(): void {
+    if (typeof document === 'undefined' || !('fonts' in document)) {
+      return;
+    }
+
+    const remeasure = (): void => {
+      clearCache();
+      this.preparedCache.clear();
+      this.fontEpochState.update((epoch) => epoch + 1);
+    };
+    document.fonts.addEventListener('loadingdone', remeasure);
+    inject(DestroyRef).onDestroy(() =>
+      document.fonts.removeEventListener('loadingdone', remeasure),
+    );
   }
 
   private ensureLocale(locale: string): void {

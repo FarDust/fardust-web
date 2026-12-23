@@ -2,12 +2,14 @@ import {
   AfterViewInit,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   ElementRef,
   HostListener,
   inject,
   OnDestroy,
   ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EmbeddingSpaceDataService } from './embedding-space-data.service';
 import { EmbeddingSpaceSceneController } from './embedding-space-scene.controller';
 import {
@@ -23,10 +25,12 @@ import {
   providers: [EmbeddingSpaceSceneController],
 })
 export class EmbeddingSpaceComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('canvas', { static: true })
+  // Not static: the canvas is inside a control-flow block, which a static query never sees.
+  @ViewChild('canvas')
   canvasRef!: ElementRef<HTMLCanvasElement>;
 
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly dataService = inject(EmbeddingSpaceDataService);
   private readonly sceneController = inject(EmbeddingSpaceSceneController);
 
@@ -58,10 +62,13 @@ export class EmbeddingSpaceComponent implements AfterViewInit, OnDestroy {
       this.sceneController.initialize(this.canvasRef.nativeElement, () => {
         this.cdr.detectChanges();
       });
-      this.dataService.loadSeedData().subscribe((data) => {
-        this.sceneController.renderClusters(data);
-        this.cdr.detectChanges();
-      });
+      this.dataService
+        .loadSeedData()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((data) => {
+          this.sceneController.renderClusters(data);
+          this.cdr.detectChanges();
+        });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (!/webgl/i.test(message)) {
@@ -82,18 +89,21 @@ export class EmbeddingSpaceComponent implements AfterViewInit, OnDestroy {
   loadFromApi(url: string): void {
     this.apiStatus = 'loading';
     this.apiError = '';
-    this.dataService.loadFromApi(url).subscribe({
-      next: (data) => {
-        this.sceneController.renderClusters(data);
-        this.apiStatus = 'live';
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.apiStatus = 'error';
-        this.apiError = this.dataService.toErrorMessage(err);
-        this.cdr.detectChanges();
-      },
-    });
+    this.dataService
+      .loadFromApi(url)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.sceneController.renderClusters(data);
+          this.apiStatus = 'live';
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.apiStatus = 'error';
+          this.apiError = this.dataService.toErrorMessage(err);
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   toggleTryIt(): void {
