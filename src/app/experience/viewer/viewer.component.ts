@@ -206,6 +206,11 @@ export class ViewerComponent {
       this.document.contextForTarget(target),
     );
 
+    // The card was closed or moved on while this note was generating.
+    if (!this.hoverTargetIsActive(target.id)) {
+      return;
+    }
+
     void this.syncQueryParams({
       page: `${target.pageNumber}`,
       focus: target.id,

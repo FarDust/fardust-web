@@ -38,6 +38,7 @@
           [fragment]="item.fragment"
           class="console-rail__link"
           [class.console-rail__link--active]="item.active"
+          [attr.aria-current]="item.active ? 'page' : null"
         >
           <span class="material-symbols-outlined" aria-hidden="true">{{
             item.icon

@@ -43,10 +43,20 @@ export class TransformersExperienceAiAdapter implements ExperienceAiAdapter {
   readonly readiness = signal<ExperienceAiReadiness>('idle');
   readonly reason = signal('');
 
-  private bundlePromise?: Promise<PreparedBundle>;
+  private bundle?: PreparedBundle;
+  private warmUpInFlight?: Promise<void>;
 
-  async warmUp(): Promise<void> {
-    if (this.readiness() === 'ready' || this.readiness() === 'warming') {
+  /** Callers that arrive while the model loads share the load in flight. */
+  warmUp(): Promise<void> {
+    this.warmUpInFlight ??= this.prepareModel().finally(() => {
+      this.warmUpInFlight = undefined;
+    });
+
+    return this.warmUpInFlight;
+  }
+
+  private async prepareModel(): Promise<void> {
+    if (this.bundle) {
       return;
     }
 
@@ -61,7 +71,7 @@ export class TransformersExperienceAiAdapter implements ExperienceAiAdapter {
     this.reason.set('Loading local multimodal coprocessor');
 
     try {
-      await this.ensureBundle();
+      this.bundle = await this.loadBundle();
       this.readiness.set('ready');
       this.reason.set('Local multimodal coprocessor ready');
     } catch (error) {
@@ -77,12 +87,11 @@ export class TransformersExperienceAiAdapter implements ExperienceAiAdapter {
     request: ExperienceAiInsightRequest,
   ): Promise<ExperienceAiInsightResult> {
     await this.warmUp();
-    if (this.readiness() !== 'ready') {
+    const bundle = this.bundle;
+    if (!bundle) {
       throw new Error(this.reason() || 'Local multimodal model is unavailable');
     }
 
-    const bundle = await this.ensureBundle();
-    this.readiness.set('ready');
     this.reason.set('Generating recruiter hover note');
 
     const prompt = [
@@ -128,14 +137,6 @@ export class TransformersExperienceAiAdapter implements ExperienceAiAdapter {
       modelId: this.config.modelId,
       generatedAt: Date.now(),
     };
-  }
-
-  private async ensureBundle(): Promise<PreparedBundle> {
-    if (!this.bundlePromise) {
-      this.bundlePromise = this.loadBundle();
-    }
-
-    return this.bundlePromise;
   }
 
   private async loadBundle(): Promise<PreparedBundle> {

@@ -26,7 +26,7 @@ Use a utility like `curl -L` to download the hosted URLs.
 ## Local Retrieved Artifact
 
 - Downloaded hosted export for screen `80262ca0a72a4bcd851e704978035836` to:
-  - [`output/stitch/80262ca0a72a4bcd851e704978035836.html`](/home/atelo/projects/fardust-web/output/stitch/80262ca0a72a4bcd851e704978035836.html)
+  - [`output/stitch/80262ca0a72a4bcd851e704978035836.html`](output/stitch/80262ca0a72a4bcd851e704978035836.html)
 - The Stitch API exposed hosted code for this screen. It did not expose a screenshot URL for this specific screen in the current tool response.
 
 ## Operational Rules

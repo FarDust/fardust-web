@@ -52,7 +52,7 @@ export class ExperienceAiService {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
-      this.clearWaitingTimer();
+      this.closeHoverCard();
     });
   }
 
@@ -100,6 +100,7 @@ export class ExperienceAiService {
 
     const cached = this.readCachedInsight(target.id);
     if (cached) {
+      this.invalidateGeneration();
       this.hoverCardState.set({
         targetId: target.id,
         title: target.title,
@@ -112,7 +113,7 @@ export class ExperienceAiService {
       return;
     }
 
-    const generationId = ++this.generationSequence;
+    const generationId = this.invalidateGeneration();
     this.startWaitingCycle();
     this.hoverCardState.set({
       targetId: target.id,
@@ -188,18 +189,26 @@ export class ExperienceAiService {
             : 'Unable to generate local recruiter note',
       });
     } finally {
-      this.clearWaitingTimer();
+      if (this.generationSequence === generationId) {
+        this.clearWaitingTimer();
+      }
     }
   }
 
   closeHoverCard(): void {
+    this.invalidateGeneration();
     this.hoverCardState.set(null);
-    this.clearWaitingTimer();
   }
 
   clearCache(): void {
     this.cache.clear();
     this.cacheVersion.update((value) => value + 1);
+  }
+
+  /** Makes every earlier generation stale, so its late output is ignored. */
+  private invalidateGeneration(): number {
+    this.clearWaitingTimer();
+    return ++this.generationSequence;
   }
 
   private readCachedInsight(targetId: string): CachedInsight | null {

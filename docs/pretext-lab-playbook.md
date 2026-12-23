@@ -2,8 +2,8 @@
 
 ## Authority
 
-- [`DESIGN.md`](/home/atelo/projects/fardust-web/DESIGN.md) is the only design authority for `/pretext`.
-- [`VALIDATION.md`](/home/atelo/projects/fardust-web/VALIDATION.md) is the behavior and validation oracle for the Pretext integration.
+- [`DESIGN.md`](../DESIGN.md) is the only design authority for `/pretext`.
+- [`VALIDATION.md`](../VALIDATION.md) is the behavior and validation oracle for the Pretext integration.
 - This document covers implementation guardrails for the route. It does not define a separate visual system.
 
 ## Product Direction
@@ -29,9 +29,9 @@
 ## Pretext Rules
 
 - Use the shared Pretext service and renderer for route-owned text.
-- Respect the guidance in [`VALIDATION.md`](/home/atelo/projects/fardust-web/VALIDATION.md) as the implementation and QA oracle.
+- Respect the guidance in [`VALIDATION.md`](../VALIDATION.md) as the implementation and QA oracle.
 - Keep locale-aware behavior, mixed-script validation, shrinkwrap support, and no-wrap usage honest. Do not hide bugs with silent truncation.
-- Pretext demos may inspire interactions, but the final implementation must remain consistent with [`DESIGN.md`](/home/atelo/projects/fardust-web/DESIGN.md).
+- Pretext demos may inspire interactions, but the final implementation must remain consistent with [`DESIGN.md`](../DESIGN.md).
 
 ## Testing Rules
 

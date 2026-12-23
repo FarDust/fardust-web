@@ -4,6 +4,9 @@ import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { PretextTextComponent } from '../../pretext/pretext-text.component';
 
+import { Router } from '@angular/router';
+import { EXPERIENCE_AI_ADAPTER } from './experience-ai-adapter';
+import { ExperienceHoverTarget } from './experience-viewer.types';
 import { ViewerComponent } from './viewer.component';
 
 describe('ViewerComponent', () => {
@@ -126,5 +129,31 @@ describe('ViewerComponent', () => {
 
     expect(searchInput?.name).toBe('experience-route-search');
     expect(pageJumpInput?.name).toBe('experience-page-jump');
+  });
+
+  it('should not restore the focus link of a note closed while generating', async () => {
+    const target = {
+      id: 'target-1',
+      pageNumber: 1,
+      title: 'Impact signal',
+    } as ExperienceHoverTarget;
+    let finish!: () => void;
+    spyOn<any>(component, 'captureTargetCrop').and.returnValue('data:,');
+    spyOn(component.document, 'contextForTarget').and.returnValue('');
+    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const adapter = fixture.debugElement.injector.get(EXPERIENCE_AI_ADAPTER);
+    spyOn(adapter, 'generateInsight').and.returnValue(
+      new Promise((resolve) => {
+        finish = () => resolve({ text: 'late', modelId: 'm', generatedAt: 0 });
+      }),
+    );
+
+    const running = component.onHoverTargetActivated(target);
+    component.closeHoverCard();
+    finish();
+    await running;
+
+    expect(component.ai.hoverCard()).toBeNull();
+    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
   });
 });
