@@ -13,6 +13,10 @@
   // Keeps the footer below the first screen while a lazy route loads, so it does not jump.
   min-height: 100vh
 
+// Focused only by the skip link or a click inside it, so a ring around the whole page adds nothing.
+.app-shell__main:focus
+  outline: none
+
 .app-shell__skip-link
   position: fixed
   top: 0.75rem
