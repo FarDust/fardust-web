@@ -29,6 +29,30 @@ function transformText(
   }
 }
 
+/**
+ * Lines are measured with the transformed text, but the document keeps the
+ * source text, so assistive technology does not read the capitals.
+ */
+export function restoreSourceText<T extends { text: string }>(
+  lines: readonly T[],
+  source: string,
+  measured: string,
+): readonly T[] {
+  if (source === measured || source.length !== measured.length) {
+    return lines;
+  }
+
+  let cursor = 0;
+  return lines.map((line) => {
+    const start = measured.indexOf(line.text, cursor);
+    if (start < 0) {
+      return line;
+    }
+    cursor = start + line.text.length;
+    return { ...line, text: source.slice(start, cursor) };
+  });
+}
+
 @Component({
   selector: 'app-pretext-text',
   imports: [CommonModule],
@@ -70,15 +94,16 @@ export class PretextTextComponent {
       return null;
     }
 
+    const measured = transformText(text, typography.textTransform, locale);
     const prepared = this.pretext.prepareRich(
-      transformText(text, typography.textTransform, locale),
+      measured,
       typography.font,
       this.whiteSpace(),
       locale,
       typography.letterSpacing,
     );
 
-    return this.pretext.layoutPrepared(
+    const layout = this.pretext.layoutPrepared(
       prepared,
       noWrap ? 1_000_000 : availableWidth,
       typography.lineHeight,
@@ -86,15 +111,13 @@ export class PretextTextComponent {
         shrinkwrap: this.shrinkwrap() || noWrap,
       },
     );
+    return {
+      ...layout,
+      lines: restoreSourceText(layout.lines, text, measured),
+    };
   });
 
-  /** A single line keeps its source text; CSS applies the transform to it. */
-  readonly lines = computed(() => {
-    const lines = this.renderState()?.lines ?? [];
-    return this.noWrap() && lines.length === 1
-      ? [{ ...lines[0], text: this.text() }]
-      : lines;
-  });
+  readonly lines = computed(() => this.renderState()?.lines ?? []);
 
   constructor() {
     afterNextRender(() => {

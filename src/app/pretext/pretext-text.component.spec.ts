@@ -1,6 +1,9 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PretextTextComponent } from './pretext-text.component';
+import {
+  PretextTextComponent,
+  restoreSourceText,
+} from './pretext-text.component';
 
 @Component({
   imports: [PretextTextComponent],
@@ -38,5 +41,19 @@ describe('PretextTextComponent', () => {
 
   it('keeps the source text of a single line', () => {
     expect(fixture.nativeElement.textContent.trim()).toBe('Embedding space');
+  });
+
+  it('keeps the source text of wrapped and repeated lines', () => {
+    const lines = [{ text: 'GO ' }, { text: 'GO ' }, { text: 'HOME' }];
+
+    expect(
+      restoreSourceText(lines, 'Go go home', 'GO GO HOME').map((l) => l.text),
+    ).toEqual(['Go ', 'go ', 'home']);
+  });
+
+  it('keeps the measured lines when the transform changes the length', () => {
+    const lines = [{ text: 'STRASSE' }];
+
+    expect(restoreSourceText(lines, 'stra\u00dfe', 'STRASSE')).toBe(lines);
   });
 });
