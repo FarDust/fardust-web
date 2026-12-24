@@ -19,6 +19,10 @@ import { PretextService } from './pretext.service';
 import { PretextSectionHeaderComponent } from './pretext-section-header.component';
 import { PretextTextComponent } from './pretext-text.component';
 
+/** Font and horizontal padding of `.pretext-shrinkwrap__bubble`: the measured width is the width of the text only. */
+const BUBBLE_FONT = '400 15.2px "Inter", sans-serif';
+const BUBBLE_PADDING_X = 15.2 * 2;
+
 type BubbleRender = {
   text: string;
   width: number;
@@ -49,13 +53,13 @@ export class PretextShrinkwrapShowdownComponent {
   readonly cssWaste = signal(0);
 
   readonly pretextBubbles = computed<ReadonlyArray<BubbleRender>>(() => {
-    const bubbleMaxWidth = this.chatWidth();
+    const bubbleMaxWidth = this.chatWidth() - BUBBLE_PADDING_X;
+    this.pretext.fontEpoch(); // Measure again once web fonts replace the fallback.
     return this.content().messages.map((message) => {
-      const prepared = this.pretext.prepareRich(
-        message,
-        '500 15px "Inter", "Helvetica Neue", sans-serif',
+      const prepared = this.pretext.prepareRich(message, BUBBLE_FONT);
+      const width = Math.ceil(
+        this.pretext.findTightWidth(prepared, bubbleMaxWidth),
       );
-      const width = this.pretext.findTightWidth(prepared, bubbleMaxWidth);
       const layout = this.pretext.layoutPrepared(prepared, width, 24);
       return {
         text: message,
@@ -90,10 +94,7 @@ export class PretextShrinkwrapShowdownComponent {
   }
 
   bubbleWidthStyle(width: number): Record<string, string> {
-    return {
-      width: `${width}px`,
-      maxWidth: `${this.chatWidth()}px`,
-    };
+    return { width: `${width}px` };
   }
 
   private updateSizing(): void {
@@ -113,7 +114,7 @@ export class PretextShrinkwrapShowdownComponent {
 
     const wasted = bubbleNodes.reduce((total, bubbleNode, index) => {
       const cssWidth = bubbleNode.nativeElement.offsetWidth;
-      const idealWidth = pretextBubbles[index]?.width ?? cssWidth;
+      const idealWidth = pretextBubbles[index].width + BUBBLE_PADDING_X;
       return total + Math.max(cssWidth - idealWidth, 0);
     }, 0);
 

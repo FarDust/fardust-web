@@ -30,4 +30,20 @@ describe('PretextShrinkwrapShowdownComponent', () => {
       PRETEXT_SHRINKWRAP_CONTENT.messages.length,
     );
   });
+
+  it('gives every measured line enough room to stay on one line', () => {
+    const lines = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+        '.pretext-shrinkwrap__line',
+      ),
+    );
+
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) {
+      const lineHeight = Number.parseFloat(getComputedStyle(line).lineHeight);
+      expect(line.offsetHeight)
+        .withContext(line.textContent ?? '')
+        .toBeLessThan(lineHeight * 1.5);
+    }
+  });
 });
