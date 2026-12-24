@@ -1,0 +1,42 @@
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PretextTextComponent } from './pretext-text.component';
+
+@Component({
+  imports: [PretextTextComponent],
+  template: `<div
+    style="width: 600px; font: 700 13px monospace; letter-spacing: 3px; text-transform: uppercase"
+  >
+    <app-pretext-text
+      [text]="'Embedding space'"
+      [noWrap]="true"
+    ></app-pretext-text>
+  </div>`,
+})
+class HostComponent {}
+
+describe('PretextTextComponent', () => {
+  let fixture: ComponentFixture<HostComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [HostComponent],
+    }).compileComponents();
+    fixture = TestBed.createComponent(HostComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+  });
+
+  it('reserves room for letter spacing and the CSS text transform', () => {
+    const surface: HTMLElement = fixture.nativeElement.querySelector(
+      '.pretext-text__surface',
+    );
+
+    expect(surface.clientWidth).toBeGreaterThan(0);
+    expect(surface.scrollWidth).toBeLessThanOrEqual(surface.clientWidth + 1);
+  });
+
+  it('keeps the source text of a single line', () => {
+    expect(fixture.nativeElement.textContent.trim()).toBe('Embedding space');
+  });
+});

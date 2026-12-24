@@ -5,6 +5,8 @@ export type PretextWhiteSpaceMode = 'normal' | 'pre-wrap';
 export type PretextTypography = {
   font: string;
   lineHeight: number;
+  letterSpacing: number;
+  textTransform: string;
 };
 
 export type PretextLayoutSnapshot = {

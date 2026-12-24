@@ -13,6 +13,22 @@ import {
 import { PretextService } from './pretext.service';
 import { PretextTypography, PretextWhiteSpaceMode } from './pretext.types';
 
+/** Canvas measures raw text, so apply the CSS transform before measuring. */
+function transformText(
+  text: string,
+  textTransform: string,
+  locale: string,
+): string {
+  switch (textTransform) {
+    case 'uppercase':
+      return text.toLocaleUpperCase(locale);
+    case 'lowercase':
+      return text.toLocaleLowerCase(locale);
+    default:
+      return text;
+  }
+}
+
 @Component({
   selector: 'app-pretext-text',
   imports: [CommonModule],
@@ -55,10 +71,11 @@ export class PretextTextComponent {
     }
 
     const prepared = this.pretext.prepareRich(
-      text,
+      transformText(text, typography.textTransform, locale),
       typography.font,
       this.whiteSpace(),
       locale,
+      typography.letterSpacing,
     );
 
     return this.pretext.layoutPrepared(
@@ -71,7 +88,13 @@ export class PretextTextComponent {
     );
   });
 
-  readonly lines = computed(() => this.renderState()?.lines ?? []);
+  /** A single line keeps its source text; CSS applies the transform to it. */
+  readonly lines = computed(() => {
+    const lines = this.renderState()?.lines ?? [];
+    return this.noWrap() && lines.length === 1
+      ? [{ ...lines[0], text: this.text() }]
+      : lines;
+  });
 
   constructor() {
     afterNextRender(() => {
@@ -112,6 +135,8 @@ export class PretextTextComponent {
     return {
       font,
       lineHeight,
+      letterSpacing: Number.parseFloat(style.letterSpacing) || 0,
+      textTransform: style.textTransform,
     };
   }
 }

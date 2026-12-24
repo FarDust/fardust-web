@@ -72,17 +72,21 @@ export class PretextService {
     font: string,
     whiteSpace: PretextWhiteSpaceMode = 'normal',
     locale = this.locale(),
+    letterSpacing = 0,
   ): PreparedTextWithSegments {
     const effectiveLocale = this.normalizeLocale(locale);
     this.ensureLocale(effectiveLocale);
 
-    const cacheKey = `${effectiveLocale}\u241f${whiteSpace}\u241f${font}\u241f${text}`;
+    const cacheKey = `${effectiveLocale}\u241f${whiteSpace}\u241f${letterSpacing}\u241f${font}\u241f${text}`;
     const cached = this.preparedCache.get(cacheKey);
     if (cached) {
       return cached.prepared;
     }
 
-    const prepared = prepareWithSegments(text, font, { whiteSpace });
+    const prepared = prepareWithSegments(text, font, {
+      whiteSpace,
+      letterSpacing,
+    });
     this.preparedCache.set(cacheKey, { prepared, locale: effectiveLocale });
     return prepared;
   }
