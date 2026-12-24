@@ -69,4 +69,19 @@ describe('AppComponent', () => {
     expect(skipLink?.getAttribute('href')).toBe('#main-content');
     expect(main?.getAttribute('id')).toBe('main-content');
   });
+
+  it('should move focus to the content without following the skip link', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const skipLink: HTMLAnchorElement = fixture.nativeElement.querySelector(
+      '.app-shell__skip-link',
+    );
+    const main: HTMLElement = fixture.nativeElement.querySelector('main');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+    skipLink.dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBeTrue();
+    expect(document.activeElement).toBe(main);
+  });
 });

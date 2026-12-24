@@ -15,4 +15,11 @@ export class AppComponent {
     const browserLang = translate.getBrowserLang();
     translate.use(browserLang && browserLang.startsWith('es') ? 'es' : 'en');
   }
+
+  // With <base href="/">, following "#main-content" would load the home page from any other route.
+  skipToContent(event: Event, main: HTMLElement): void {
+    event.preventDefault();
+    main.focus({ preventScroll: true });
+    main.scrollIntoView();
+  }
 }
