@@ -10,6 +10,8 @@
 
 .app-shell__main
   flex: 1 1 auto
+  // Keeps the footer below the first screen while a lazy route loads, so it does not jump.
+  min-height: 100vh
 
 .app-shell__skip-link
   position: fixed
